@@ -23,7 +23,7 @@ export function NotFoundState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-6 border border-stone/80 bg-white px-6 py-16 text-center",
+        "flex flex-col items-center gap-6 border border-stone/80 bg-canvas px-6 py-16 text-center",
         className,
       )}
     >

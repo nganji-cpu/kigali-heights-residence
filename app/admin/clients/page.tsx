@@ -27,14 +27,14 @@ export default async function AdminClientsPage({ searchParams }: PageProps<"/adm
         description="Registered customers and guest-only bookers, grouped by email address. Open a client to see their reservations, messages and internal notes."
       />
 
-      <form method="get" className="flex flex-wrap items-end gap-3 border border-stone/80 bg-white p-4">
+      <form method="get" className="flex flex-wrap items-end gap-3 border border-stone/80 bg-canvas p-4">
         <label className="flex flex-col gap-1.5 text-[0.7rem] text-charcoal/65">
           Search
           <input
             name="search"
             defaultValue={search}
             placeholder="Name, email or phone"
-            className="w-72 border border-stone/90 bg-white px-3 py-2 text-[0.82rem] text-charcoal focus:border-bronze focus:outline-none"
+            className="w-72 border border-stone/90 bg-canvas px-3 py-2 text-[0.82rem] text-charcoal focus:border-bronze focus:outline-none"
           />
         </label>
         <button
@@ -51,7 +51,7 @@ export default async function AdminClientsPage({ searchParams }: PageProps<"/adm
       {clients.length === 0 ? (
         <EmptyState>No clients match that search.</EmptyState>
       ) : (
-        <div className="overflow-x-auto border border-stone/80 bg-white">
+        <div className="overflow-x-auto border border-stone/80 bg-canvas">
           <table className="w-full min-w-[56rem] border-collapse text-left text-[0.85rem]">
             <thead>
               <tr className="border-b border-stone/70 text-[0.64rem] uppercase tracking-[0.12em] text-charcoal/55">

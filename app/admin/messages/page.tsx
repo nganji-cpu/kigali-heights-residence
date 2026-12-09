@@ -49,13 +49,13 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
         description="Every contact-form message is stored here. Opening one marks it read; reply to update it to handled."
       />
 
-      <form method="get" className="flex flex-wrap items-end gap-3 border border-stone/80 bg-white p-4">
+      <form method="get" className="flex flex-wrap items-end gap-3 border border-stone/80 bg-canvas p-4">
         <label className="flex flex-col gap-1.5 text-[0.7rem] text-charcoal/65">
           Status
           <select
             name="status"
             defaultValue={status}
-            className="border border-stone/90 bg-white px-3 py-2 text-[0.82rem] text-charcoal focus:border-bronze focus:outline-none"
+            className="border border-stone/90 bg-canvas px-3 py-2 text-[0.82rem] text-charcoal focus:border-bronze focus:outline-none"
           >
             <option value="all">All statuses</option>
             {CONTACT_MESSAGE_STATUSES.map((option) => (
@@ -70,7 +70,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
           <select
             name="subject"
             defaultValue={subject}
-            className="border border-stone/90 bg-white px-3 py-2 text-[0.82rem] text-charcoal focus:border-bronze focus:outline-none"
+            className="border border-stone/90 bg-canvas px-3 py-2 text-[0.82rem] text-charcoal focus:border-bronze focus:outline-none"
           >
             <option value="all">All topics</option>
             {CONTACT_SUBJECTS.map((option) => (
@@ -86,7 +86,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
             name="search"
             defaultValue={search}
             placeholder="Name, email or message"
-            className="w-64 border border-stone/90 bg-white px-3 py-2 text-[0.82rem] text-charcoal focus:border-bronze focus:outline-none"
+            className="w-64 border border-stone/90 bg-canvas px-3 py-2 text-[0.82rem] text-charcoal focus:border-bronze focus:outline-none"
           />
         </label>
         <button
@@ -100,7 +100,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
       {messages.length === 0 ? (
         <EmptyState>No messages match those filters.</EmptyState>
       ) : (
-        <div className="overflow-x-auto border border-stone/80 bg-white">
+        <div className="overflow-x-auto border border-stone/80 bg-canvas">
           <table className="w-full min-w-[58rem] border-collapse text-left text-[0.84rem]">
             <thead>
               <tr className="border-b border-stone/70 text-[0.64rem] uppercase tracking-[0.12em] text-charcoal/55">

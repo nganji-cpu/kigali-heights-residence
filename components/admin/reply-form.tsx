@@ -70,7 +70,7 @@ export function ReplyForm({
           onChange={(event) => setMessage(event.target.value)}
           rows={5}
           placeholder={placeholder}
-          className="border border-stone/90 bg-white px-3 py-2.5 text-[0.86rem] normal-case tracking-normal text-charcoal focus:border-bronze focus:outline-none"
+          className="border border-stone/90 bg-canvas px-3 py-2.5 text-[0.86rem] normal-case tracking-normal text-charcoal focus:border-bronze focus:outline-none"
         />
       </label>
 

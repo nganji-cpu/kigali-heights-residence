@@ -64,7 +64,7 @@ export function NoteForm({
         rows={4}
         placeholder="Visible to administrators and staff only."
         aria-label="Internal note"
-        className="border border-stone/90 bg-white px-3 py-2.5 text-[0.86rem] text-charcoal focus:border-bronze focus:outline-none"
+        className="border border-stone/90 bg-canvas px-3 py-2.5 text-[0.86rem] text-charcoal focus:border-bronze focus:outline-none"
       />
       {error ? <p className="text-[0.76rem] text-red-700">{error}</p> : null}
       {status ? <p className="text-[0.76rem] text-sage">{status}</p> : null}

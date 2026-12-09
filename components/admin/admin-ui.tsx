@@ -39,7 +39,7 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <div className="flex flex-col gap-2 border border-stone/80 bg-white p-5">
+    <div className="flex flex-col gap-2 border border-stone/80 bg-canvas p-5">
       <span className="text-[0.66rem] uppercase tracking-[0.12em] text-charcoal/55">{label}</span>
       <span className="font-display text-3xl leading-none">{value}</span>
       {hint ? <span className="text-[0.72rem] text-charcoal/60">{hint}</span> : null}
@@ -85,7 +85,7 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="border border-stone/80 bg-white p-8 text-[0.9rem] text-charcoal/65">
+    <div className="border border-stone/80 bg-canvas p-8 text-[0.9rem] text-charcoal/65">
       {children}
     </div>
   );
@@ -122,7 +122,7 @@ export function DetailPanel({
   className?: string;
 }) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-4 border border-stone/80 bg-white p-6", className)}>
+    <section className={cn("flex min-w-0 flex-col gap-4 border border-stone/80 bg-canvas p-6", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-2xl">{title}</h2>
         {action}

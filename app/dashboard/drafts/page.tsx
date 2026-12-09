@@ -27,7 +27,7 @@ export default async function DraftsPage() {
 
       <section className="shell py-14">
         {drafts.length === 0 ? (
-          <div className="border border-stone/80 bg-white p-8 text-[0.95rem] text-charcoal/70">
+          <div className="border border-stone/80 bg-canvas p-8 text-[0.95rem] text-charcoal/70">
             You have no saved drafts.{" "}
             <Link href="/book" className="text-charcoal underline-offset-4 hover:text-bronze hover:underline">
               Start a reservation
@@ -35,7 +35,7 @@ export default async function DraftsPage() {
             .
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-stone/70 border border-stone/80 bg-white">
+          <div className="flex flex-col divide-y divide-stone/70 border border-stone/80 bg-canvas">
             {drafts.map((draft) => (
               <article key={draft.id} className="flex flex-wrap items-center justify-between gap-4 p-6">
                 <div className="flex flex-col gap-2">

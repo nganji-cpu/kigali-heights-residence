@@ -42,7 +42,7 @@ export function StaffStatusControl({ id, status }: { id: number; status: UserSta
           onChange={(event) => setValue(event.target.value as UserStatus)}
           disabled={busy}
           aria-label={`Account status for team member ${id}`}
-          className="border border-stone/90 bg-white px-2.5 py-1.5 text-[0.75rem] text-charcoal focus:border-bronze focus:outline-none"
+          className="border border-stone/90 bg-canvas px-2.5 py-1.5 text-[0.75rem] text-charcoal focus:border-bronze focus:outline-none"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>

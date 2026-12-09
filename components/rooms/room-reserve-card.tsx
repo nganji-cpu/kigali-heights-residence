@@ -78,7 +78,7 @@ export function RoomReserveCard({ room, className }: RoomReserveCardProps) {
 
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-5 border border-stone/80 bg-white p-6"
+        className="flex flex-col gap-5 border border-stone/80 bg-canvas p-6"
         aria-label={`Reserve ${room.name}`}
       >
         <h2 className="font-display text-2xl">Check dates</h2>

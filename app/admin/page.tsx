@@ -48,7 +48,7 @@ export default async function AdminOverviewPage() {
         <StatCard label="Payments received" value={formatUSD(stats.revenue)} hint="Completed payments" />
       </section>
 
-      <section className="grid gap-4 border border-stone/80 bg-white p-5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 border border-stone/80 bg-canvas p-5 sm:grid-cols-2 xl:grid-cols-4">
         <Link href="/admin/messages" className="group flex flex-col gap-1">
           <span className="text-[0.66rem] uppercase tracking-[0.12em] text-charcoal/55">
             Unread messages
@@ -99,11 +99,11 @@ export default async function AdminOverviewPage() {
         </div>
 
         {reservations.length === 0 ? (
-          <div className="border border-stone/80 bg-white p-6 text-[0.9rem] text-charcoal/65">
+          <div className="border border-stone/80 bg-canvas p-6 text-[0.9rem] text-charcoal/65">
             No reservations have been recorded yet.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-stone/80 bg-white">
+          <div className="overflow-x-auto border border-stone/80 bg-canvas">
             <table className="w-full min-w-[44rem] border-collapse text-left text-[0.85rem]">
               <thead>
                 <tr className="border-b border-stone/70 text-[0.64rem] uppercase tracking-[0.12em] text-charcoal/55">

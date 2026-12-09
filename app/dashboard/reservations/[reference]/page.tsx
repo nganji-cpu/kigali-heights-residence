@@ -51,7 +51,7 @@ export default async function ReservationDetailPage({
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-8 border border-stone/80 bg-white p-6 sm:p-8">
+        <div className="flex flex-col gap-8 border border-stone/80 bg-canvas p-6 sm:p-8">
           <div className="flex flex-col gap-2 border-b border-stone/70 pb-6">
             <span className="eyebrow">Reference</span>
             <p className="font-display text-4xl tracking-[0.04em]">{booking.reference}</p>
@@ -125,7 +125,7 @@ export default async function ReservationDetailPage({
             </p>
           </div>
 
-          <div className="flex flex-col gap-4 border border-stone/80 bg-white p-6">
+          <div className="flex flex-col gap-4 border border-stone/80 bg-canvas p-6">
             <h2 className="font-display text-2xl">Payments</h2>
             <div className="flex items-center justify-between text-[0.86rem]">
               <span className="text-charcoal/65">Paid</span>
@@ -173,7 +173,7 @@ export default async function ReservationDetailPage({
         </div>
       </div>
 
-      <div className="mt-8 border border-stone/80 bg-white p-6 sm:p-8">
+      <div className="mt-8 border border-stone/80 bg-canvas p-6 sm:p-8">
         <h2 className="font-display text-2xl">Messages from the residence</h2>
         <p className="mb-5 mt-1 text-[0.84rem] text-charcoal/60">
           Updates from the team about this reservation appear here and are emailed to you when the

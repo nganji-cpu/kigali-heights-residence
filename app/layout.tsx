@@ -4,6 +4,17 @@ import { SiteChrome } from "@/components/layout/site-chrome";
 import { siteConfig } from "@/data/site";
 import "./globals.css";
 
+const themeInitScript = `
+(() => {
+  try {
+    const stored = localStorage.getItem('khr-theme');
+    const dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  } catch {}
+})();
+`;
+
 /**
  * A newspaper-ish serif for headlines and a clean sans for body copy. Both are
  * self-hosted by next/font, so no request leaves the deployment to render.
@@ -57,8 +68,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f2eee6",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2eee6" },
+    { media: "(prefers-color-scheme: dark)", color: "#171816" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -66,9 +80,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${inter.variable} ${newsreader.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-ivory">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-ivory text-charcoal">
         <SiteChrome>{children}</SiteChrome>
       </body>
     </html>

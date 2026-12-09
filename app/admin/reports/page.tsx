@@ -45,7 +45,7 @@ export default async function AdminReportsPage() {
         />
       </section>
 
-      <section className="flex flex-col gap-4 border border-stone/80 bg-white p-6">
+      <section className="flex flex-col gap-4 border border-stone/80 bg-canvas p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl">Reservations by month</h2>
           <p className="text-[0.72rem] text-charcoal/55">Last six months</p>
@@ -73,7 +73,7 @@ export default async function AdminReportsPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="flex flex-col gap-4 border border-stone/80 bg-white p-6">
+        <section className="flex flex-col gap-4 border border-stone/80 bg-canvas p-6">
           <h2 className="font-display text-2xl">Reservation status</h2>
           {report.statusRows.length === 0 ? (
             <EmptyState>No reservations recorded.</EmptyState>
@@ -89,7 +89,7 @@ export default async function AdminReportsPage() {
           )}
         </section>
 
-        <section className="flex flex-col gap-4 border border-stone/80 bg-white p-6">
+        <section className="flex flex-col gap-4 border border-stone/80 bg-canvas p-6">
           <h2 className="font-display text-2xl">Top customers</h2>
           {report.customerRows.length === 0 ? (
             <EmptyState>No customer reservations yet.</EmptyState>
@@ -106,7 +106,7 @@ export default async function AdminReportsPage() {
         </section>
       </div>
 
-      <section className="flex flex-col gap-4 border border-stone/80 bg-white p-6">
+      <section className="flex flex-col gap-4 border border-stone/80 bg-canvas p-6">
         <h2 className="font-display text-2xl">Apartment performance</h2>
         {report.roomRows.length === 0 ? (
           <EmptyState>No apartments recorded.</EmptyState>

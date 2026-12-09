@@ -7,7 +7,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 const controlBase =
-  "w-full border border-stone/90 bg-white px-4 py-3 text-[0.95rem] text-charcoal transition-colors duration-200 placeholder:text-charcoal/65 hover:border-stone focus:border-bronze focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-stone/25 disabled:text-charcoal/70";
+  "w-full border border-stone/90 bg-canvas px-4 py-3 text-[0.95rem] text-charcoal transition-colors duration-200 placeholder:text-charcoal/65 hover:border-stone focus:border-bronze focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-stone/25 disabled:text-charcoal/70";
 
 const controlError = "border-red-500/70 focus:border-red-500";
 

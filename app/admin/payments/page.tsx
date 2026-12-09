@@ -40,7 +40,7 @@ export default async function AdminPaymentsPage() {
           {payments.length === 0 ? (
             <EmptyState>No payments have been recorded yet.</EmptyState>
           ) : (
-            <div className="overflow-x-auto border border-stone/80 bg-white">
+            <div className="overflow-x-auto border border-stone/80 bg-canvas">
               <table className="w-full min-w-[44rem] border-collapse text-left text-[0.84rem]">
                 <thead>
                   <tr className="border-b border-stone/70 text-[0.64rem] uppercase tracking-[0.12em] text-charcoal/55">
@@ -79,7 +79,7 @@ export default async function AdminPaymentsPage() {
           )}
         </section>
 
-        <aside className="border border-stone/80 bg-white p-6">
+        <aside className="border border-stone/80 bg-canvas p-6">
           <h2 className="font-display text-2xl">Record a payment</h2>
           <p className="mb-5 mt-1 text-[0.82rem] text-charcoal/65">
             Use the booking reference from the reservations list.

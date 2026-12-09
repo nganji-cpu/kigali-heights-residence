@@ -43,7 +43,7 @@ export function RoomStatusControl({ slug, status }: { slug: string; status: Room
           onChange={(event) => setValue(event.target.value as RoomStatus)}
           disabled={busy}
           aria-label={`Status for ${slug}`}
-          className="border border-stone/90 bg-white px-2.5 py-1.5 text-[0.78rem] text-charcoal focus:border-bronze focus:outline-none"
+          className="border border-stone/90 bg-canvas px-2.5 py-1.5 text-[0.78rem] text-charcoal focus:border-bronze focus:outline-none"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>

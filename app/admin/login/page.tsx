@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getSessionUser } from "@/lib/server/auth";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Wordmark } from "@/components/layout/wordmark";
 
 export const metadata: Metadata = {
@@ -33,6 +34,9 @@ export default async function AdminLoginPage({
 
   return (
     <div className="flex min-h-screen flex-col justify-center bg-ivory py-12 sm:px-6 lg:px-8">
+      <div className="fixed right-4 top-4 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <div className="flex justify-center mb-6">
           <Wordmark />
@@ -47,7 +51,7 @@ export default async function AdminLoginPage({
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="border border-stone/80 bg-white p-8 shadow-sm">
+        <div className="border border-stone/80 bg-canvas p-8 shadow-sm">
           <AdminLoginForm nextPath={nextPath} />
         </div>
 

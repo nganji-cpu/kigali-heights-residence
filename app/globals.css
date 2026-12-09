@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================================
-   Kigali Heights Residence — design tokens
+   Kigali Heights Residence - design tokens
    ============================================================ */
 @theme inline {
   --color-ivory: #f2eee6;
@@ -27,6 +29,27 @@
     0 26px 50px -24px rgba(34, 37, 34, 0.26);
 
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-ivory: #171816;
+  --color-canvas: #1f201d;
+  --color-charcoal: #e7e2d8;
+  --color-ink: #f5f1e8;
+  --color-bronze: #d08a6e;
+  --color-bronze-soft: #dea58d;
+  --color-stone: #3d3e39;
+  --color-sage: #9aaa91;
+  --color-sage-soft: #b3c0ab;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.2),
+    0 12px 32px -18px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.24),
+    0 26px 50px -24px rgba(0, 0, 0, 0.5);
 }
 
 /* ============================================================
@@ -257,3 +280,137 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+
+/* Dark-mode utility overrides (Tailwind v4 compiles theme colors to literals).
+   Needed because Tailwind v4 emitted palette utilities as literal colors. */
+.dark .bg-ivory { background-color: #171816 !important; }
+.dark .bg-ivory\/95 { background-color: rgb(23 24 22 / 0.95) !important; }
+.dark .bg-ivory\/90 { background-color: rgb(23 24 22 / 0.9) !important; }
+.dark .bg-canvas { background-color: #1f201d !important; }
+.dark .bg-canvas\/95 { background-color: rgb(31 32 29 / 0.95) !important; }
+.dark .bg-white { background-color: #1f201d !important; }
+.dark .bg-stone { background-color: #3d3e39 !important; }
+.dark .bg-stone\/10 { background-color: rgb(61 62 57 / 0.1) !important; }
+.dark .bg-stone\/15 { background-color: rgb(61 62 57 / 0.15) !important; }
+.dark .bg-stone\/20 { background-color: rgb(61 62 57 / 0.2) !important; }
+.dark .bg-stone\/25 { background-color: rgb(61 62 57 / 0.25) !important; }
+.dark .bg-stone\/30 { background-color: rgb(61 62 57 / 0.3) !important; }
+.dark .bg-stone\/35 { background-color: rgb(61 62 57 / 0.35) !important; }
+.dark .bg-stone\/40 { background-color: rgb(61 62 57 / 0.4) !important; }
+.dark .bg-stone\/50 { background-color: rgb(61 62 57 / 0.5) !important; }
+.dark .bg-stone\/60 { background-color: rgb(61 62 57 / 0.6) !important; }
+.dark .bg-stone\/70 { background-color: rgb(61 62 57 / 0.7) !important; }
+.dark .bg-stone\/80 { background-color: rgb(61 62 57 / 0.8) !important; }
+.dark .text-charcoal { color: #e7e2d8 !important; }
+.dark .text-charcoal\/40 { color: rgb(231 226 216 / 0.4) !important; }
+.dark .text-charcoal\/45 { color: rgb(231 226 216 / 0.45) !important; }
+.dark .text-charcoal\/50 { color: rgb(231 226 216 / 0.5) !important; }
+.dark .text-charcoal\/55 { color: rgb(231 226 216 / 0.55) !important; }
+.dark .text-charcoal\/60 { color: rgb(231 226 216 / 0.6) !important; }
+.dark .text-charcoal\/65 { color: rgb(231 226 216 / 0.65) !important; }
+.dark .text-charcoal\/68 { color: rgb(231 226 216 / 0.68) !important; }
+.dark .text-charcoal\/70 { color: rgb(231 226 216 / 0.7) !important; }
+.dark .text-charcoal\/75 { color: rgb(231 226 216 / 0.75) !important; }
+.dark .text-charcoal\/80 { color: rgb(231 226 216 / 0.8) !important; }
+.dark .text-ink { color: #f5f1e8 !important; }
+.dark .border-stone { border-color: #3d3e39 !important; }
+.dark .border-stone\/20 { border-color: rgb(61 62 57 / 0.2) !important; }
+.dark .border-stone\/30 { border-color: rgb(61 62 57 / 0.3) !important; }
+.dark .border-stone\/40 { border-color: rgb(61 62 57 / 0.4) !important; }
+.dark .border-stone\/50 { border-color: rgb(61 62 57 / 0.5) !important; }
+.dark .border-stone\/60 { border-color: rgb(61 62 57 / 0.6) !important; }
+.dark .border-stone\/70 { border-color: rgb(61 62 57 / 0.7) !important; }
+.dark .border-stone\/80 { border-color: rgb(61 62 57 / 0.8) !important; }
+.dark .border-stone\/90 { border-color: rgb(61 62 57 / 0.9) !important; }
+.dark .divide-stone > :not([hidden]) ~ :not([hidden]) { border-color: #3d3e39 !important; }
+.dark .divide-stone\/70 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(61 62 57 / 0.7) !important; }
+.dark .text-bronze { color: #d08a6e !important; }
+.dark .text-bronze-soft { color: #dea58d !important; }
+.dark .bg-bronze { background-color: #d08a6e !important; }
+.dark .bg-bronze-soft { background-color: #dea58d !important; }
+.dark .bg-bronze\/10 { background-color: rgb(208 138 110 / 0.1) !important; }
+.dark .border-bronze { border-color: #d08a6e !important; }
+.dark .border-bronze\/20 { border-color: rgb(208 138 110 / 0.2) !important; }
+.dark .border-bronze\/30 { border-color: rgb(208 138 110 / 0.3) !important; }
+.dark .border-bronze\/40 { border-color: rgb(208 138 110 / 0.4) !important; }
+.dark .border-bronze-soft { border-color: #dea58d !important; }
+.dark .text-sage { color: #9aaa91 !important; }
+.dark .text-sage-soft { color: #b3c0ab !important; }
+.dark .bg-sage-soft { background-color: #b3c0ab !important; }
+.dark .placeholder\:text-charcoal\/45::placeholder { color: rgb(231 226 216 / 0.45) !important; }
+.dark .placeholder\:text-charcoal\/65::placeholder { color: rgb(231 226 216 / 0.65) !important; }
+.dark .hover\:text-charcoal:hover { color: #e7e2d8 !important; }
+.dark .hover\:text-bronze:hover { color: #d08a6e !important; }
+.dark .hover\:border-bronze:hover { border-color: #d08a6e !important; }
+.dark .hover\:border-bronze-soft:hover { border-color: #dea58d !important; }
+.dark .hover\:border-stone:hover { border-color: #5a5b56 !important; }
+.dark .hover\:bg-stone\/30:hover { background-color: rgb(61 62 57 / 0.3) !important; }
+.dark .hover\:bg-bronze-soft:hover { background-color: #dea58d !important; }
+.dark .focus\:border-bronze:focus { border-color: #d08a6e !important; }
+.dark .focus\:bg-canvas:focus { background-color: #1f201d !important; }
+.dark .disabled\:bg-stone\/25:disabled { background-color: rgb(61 62 57 / 0.25) !important; }
+.dark .disabled\:text-charcoal\/70:disabled { color: rgb(231 226 216 / 0.7) !important; }
+.dark .border-b-stone { border-bottom-color: #3d3e39 !important; }
+.dark .border-t-stone { border-top-color: #3d3e39 !important; }
+.dark .hover\:border-b-stone:hover { border-bottom-color: #3d3e39 !important; }
+.dark .shadow-sm { box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.3) !important; }
+
+/* Inverted surfaces (hero/footer/intentional dark blocks) keep dark surfaces + light text. */
+.dark .bg-ink { background-color: #101110 !important; }
+.dark .bg-charcoal { background-color: #2b2c29 !important; }
+.dark .hover\:bg-charcoal:hover { background-color: #3a3b37 !important; }
+.dark .hover\:bg-ink:hover { background-color: #1c1d1a !important; }
+.dark .text-ivory { color: #ece7dd !important; }
+.dark .hover\:text-ivory:hover { color: #f5f1e8 !important; }
+.dark .text-ivory\/55 { color: rgb(236 231 221 / 0.55) !important; }
+.dark .text-ivory\/65 { color: rgb(236 231 221 / 0.65) !important; }
+.dark .text-ivory\/70 { color: rgb(236 231 221 / 0.7) !important; }
+.dark .text-ivory\/75 { color: rgb(236 231 221 / 0.75) !important; }
+.dark .text-ivory\/78 { color: rgb(236 231 221 / 0.78) !important; }
+.dark .text-ivory\/80 { color: rgb(236 231 221 / 0.8) !important; }
+.dark .border-ivory\/40 { border-color: rgb(236 231 221 / 0.4) !important; }
+.dark .hover\:border-ivory:hover { border-color: #ece7dd !important; }
+.dark .hover\:bg-ivory:hover { background-color: #ece7dd !important; }
+.dark .bg-charcoal\/60 { background-color: rgb(0 0 0 / 0.6) !important; }
+.dark .bg-charcoal\/85 { background-color: rgb(20 21 18 / 0.85) !important; }
+.dark .bg-charcoal\/8 { background-color: rgb(231 226 216 / 0.08) !important; }
+.dark .border-charcoal { border-color: #5a5b56 !important; }
+.dark .border-charcoal\/20 { border-color: rgb(231 226 216 / 0.2) !important; }
+.dark .border-charcoal\/25 { border-color: rgb(231 226 216 / 0.25) !important; }
+.dark .border-charcoal\/30 { border-color: rgb(231 226 216 / 0.3) !important; }
+.dark .border-charcoal\/40 { border-color: rgb(231 226 216 / 0.4) !important; }
+.dark .hover\:border-charcoal:hover { border-color: rgb(231 226 216 / 0.5) !important; }
+
+/* Primary CTA buttons: make light-on-dark for contrast in dark mode. */
+.dark .border-charcoal.bg-charcoal.text-ivory {
+  background-color: #e7e2d8 !important;
+  border-color: #e7e2d8 !important;
+  color: #171816 !important;
+}
+.dark .border-charcoal.bg-charcoal.text-ivory:hover,
+.dark .border-charcoal.bg-charcoal.text-ivory.hover\:bg-ink:hover,
+.dark .border-charcoal.bg-charcoal.text-ivory.hover\:border-ink:hover {
+  background-color: #f5f1e8 !important;
+  border-color: #f5f1e8 !important;
+  color: #171816 !important;
+}
+
+/* Gradient stops / extra opacity variants used by hero overlays and cards */
+.dark .bg-ivory\/50 { background-color: rgb(23 24 22 / 0.5) !important; }
+.dark .bg-ivory\/70 { background-color: rgb(23 24 22 / 0.7) !important; }
+.dark .bg-ivory\/80 { background-color: rgb(23 24 22 / 0.8) !important; }
+.dark .bg-ivory\/92 { background-color: rgb(23 24 22 / 0.92) !important; }
+.dark .from-ivory { --tw-gradient-from: #171816 var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(23 24 22 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.dark .from-ivory\/20 { --tw-gradient-from: rgb(23 24 22 / 0.2) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(23 24 22 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.dark .from-ivory\/35 { --tw-gradient-from: rgb(23 24 22 / 0.35) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(23 24 22 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.dark .from-ivory\/50 { --tw-gradient-from: rgb(23 24 22 / 0.5) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(23 24 22 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.dark .from-ivory\/70 { --tw-gradient-from: rgb(23 24 22 / 0.7) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(23 24 22 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.dark .from-ivory\/92 { --tw-gradient-from: rgb(23 24 22 / 0.92) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(23 24 22 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.dark .via-ivory\/55 { --tw-gradient-to: rgb(23 24 22 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), rgb(23 24 22 / 0.55) var(--tw-gradient-via-position), var(--tw-gradient-to) !important; }
+.dark .via-ivory\/65 { --tw-gradient-to: rgb(23 24 22 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), rgb(23 24 22 / 0.65) var(--tw-gradient-via-position), var(--tw-gradient-to) !important; }
+.dark .to-ivory\/10 { --tw-gradient-to: rgb(23 24 22 / 0.1) var(--tw-gradient-to-position) !important; }
+.dark .to-ivory\/30 { --tw-gradient-to: rgb(23 24 22 / 0.3) var(--tw-gradient-to-position) !important; }
+.dark .to-transparent { --tw-gradient-to: transparent var(--tw-gradient-to-position) !important; }
+.dark .bg-black\/0 { background-color: rgb(0 0 0 / 0) !important; }
+.dark .bg-black\/45 { background-color: rgb(0 0 0 / 0.45) !important; }

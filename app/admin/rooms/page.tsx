@@ -24,7 +24,7 @@ export default async function AdminRoomsPage() {
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {rooms.map((room) => (
-          <article key={room.id} className="flex flex-col border border-stone/80 bg-white">
+          <article key={room.id} className="flex flex-col border border-stone/80 bg-canvas">
             <div className="relative aspect-[16/10] w-full bg-stone/30">
               <Image
                 src={room.images[0] ?? "/images/room-standard.jpg"}

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, UserRound, X } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Wordmark } from "@/components/layout/wordmark";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { notifySessionChanged, useSession } from "@/components/auth/use-session";
 import { primaryNav } from "@/data/site";
 import { postJson } from "@/lib/api-client";
@@ -110,6 +111,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {showCustomerHeader ? (
             <div className="hidden items-center gap-3 lg:flex">
               <div className="hidden max-w-[14rem] items-center gap-2 border-l border-stone/80 pl-5 xl:flex">
@@ -257,7 +259,12 @@ export function SiteHeader() {
             </ul>
           )}
 
-          <div className="mt-8 space-y-3">
+          <div className="mt-8 flex items-center justify-between border border-stone/70 px-4 py-3 sm:hidden">
+            <span className="text-[0.82rem] text-charcoal/75">Appearance</span>
+            <ThemeToggle />
+          </div>
+
+          <div className="mt-4 space-y-3 sm:mt-8">
             {user ? (
               <>
                 {!showCustomerHeader ? (

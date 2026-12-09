@@ -51,7 +51,7 @@ export default async function DashboardPage() {
             </div>
 
             {bookings.length === 0 ? (
-              <div className="border border-stone/80 bg-white p-6 text-[0.92rem] text-charcoal/70">
+              <div className="border border-stone/80 bg-canvas p-6 text-[0.92rem] text-charcoal/70">
                 You do not have any reservations yet.{" "}
                 <Link href="/book" className="text-charcoal underline-offset-4 hover:text-bronze hover:underline">
                   Start a reservation
@@ -59,7 +59,7 @@ export default async function DashboardPage() {
                 .
               </div>
             ) : (
-              <div className="flex flex-col divide-y divide-stone/70 border border-stone/80 bg-white">
+              <div className="flex flex-col divide-y divide-stone/70 border border-stone/80 bg-canvas">
                 {bookings.map((booking) => (
                   <article key={booking.reference} className="grid gap-4 p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                     <div className="flex flex-col gap-2">
@@ -94,11 +94,11 @@ export default async function DashboardPage() {
           <div className="flex flex-col gap-5">
             <h2 className="font-display text-3xl">Saved drafts</h2>
             {drafts.length === 0 ? (
-              <div className="border border-stone/80 bg-white p-6 text-[0.92rem] text-charcoal/70">
+              <div className="border border-stone/80 bg-canvas p-6 text-[0.92rem] text-charcoal/70">
                 No unfinished reservations saved.
               </div>
             ) : (
-              <div className="flex flex-col divide-y divide-stone/70 border border-stone/80 bg-white">
+              <div className="flex flex-col divide-y divide-stone/70 border border-stone/80 bg-canvas">
                 {drafts.map((draft) => (
                   <article key={draft.id} className="flex flex-wrap items-center justify-between gap-4 p-6">
                     <div className="flex flex-col gap-2">
@@ -128,7 +128,7 @@ export default async function DashboardPage() {
         </div>
 
         <aside className="flex flex-col gap-6">
-          <div className="flex flex-col gap-4 border border-stone/80 bg-white p-6">
+          <div className="flex flex-col gap-4 border border-stone/80 bg-canvas p-6">
             <h3 className="font-display text-2xl">Profile</h3>
             <dl className="flex flex-col gap-3 text-[0.9rem]">
               <div>

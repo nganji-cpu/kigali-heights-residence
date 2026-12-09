@@ -380,7 +380,7 @@ export function BookingForm({
         </StatusMessage>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-6 border border-stone/80 bg-white p-6 sm:p-8">
+          <div className="flex flex-col gap-6 border border-stone/80 bg-canvas p-6 sm:p-8">
             <div className="flex flex-col gap-2 border-b border-stone/70 pb-6">
               <span className="eyebrow">Reference</span>
               <p className="font-display text-4xl tracking-[0.04em] text-charcoal">
@@ -540,7 +540,7 @@ export function BookingForm({
         </ol>
 
         {/* Step content */}
-        <div className="flex flex-col gap-8 border border-stone/80 bg-white p-6 sm:p-8">
+        <div className="flex flex-col gap-8 border border-stone/80 bg-canvas p-6 sm:p-8">
           {submitError ? (
             <StatusMessage tone="error" title="Reservation not completed" live>
               {submitError}

@@ -62,7 +62,7 @@ export function ServiceRequestForm({ services }: ServiceRequestFormProps) {
     const requested = result.services[result.services.length - 1];
 
     return (
-      <div className="flex flex-col gap-6 border border-stone/80 bg-white p-6 sm:p-8">
+      <div className="flex flex-col gap-6 border border-stone/80 bg-canvas p-6 sm:p-8">
         <StatusMessage tone="success" title="Service request recorded" live>
           {requested
             ? `${requested.name} was added to booking ${result.reference}.`
@@ -112,7 +112,7 @@ export function ServiceRequestForm({ services }: ServiceRequestFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-5 border border-stone/80 bg-white p-6 sm:p-8"
+      className="flex flex-col gap-5 border border-stone/80 bg-canvas p-6 sm:p-8"
     >
       <p className="text-[0.8rem] leading-relaxed text-charcoal/70">
         No sign-in is needed to add a service with a booking reference. If you have an account,{" "}

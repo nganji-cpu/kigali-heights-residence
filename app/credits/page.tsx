@@ -53,7 +53,7 @@ export default function CreditsPage() {
             {imageCredits.map((credit) => (
               <li
                 key={credit.file}
-                className="flex gap-4 border border-stone/80 bg-white p-4"
+                className="flex gap-4 border border-stone/80 bg-canvas p-4"
               >
                 <div className="frame relative size-20 shrink-0">
                   <Image

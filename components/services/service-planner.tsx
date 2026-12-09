@@ -113,7 +113,7 @@ export function ServicePlanner({ services }: ServicePlannerProps) {
 
         {/* Summary */}
         <aside className="lg:sticky lg:top-28 lg:h-fit">
-          <div className="flex flex-col gap-5 border border-stone/80 bg-white p-6">
+          <div className="flex flex-col gap-5 border border-stone/80 bg-canvas p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-2xl">Your selection</h2>
               <span className="text-[0.68rem] text-charcoal/70">

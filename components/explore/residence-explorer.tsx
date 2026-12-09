@@ -73,7 +73,7 @@ export function ResidenceExplorer() {
                   "flex flex-col gap-1.5 border px-4 py-3.5 text-left transition-all duration-300",
                   active
                     ? "border-bronze bg-bronze/10"
-                    : "border-stone/80 bg-white hover:border-charcoal/40",
+                    : "border-stone/80 bg-canvas hover:border-charcoal/40",
                 )}
               >
                 <span

@@ -26,7 +26,7 @@ export default async function AdminStaffPage() {
         <section className="flex min-w-0 flex-col gap-4">
           <h2 className="font-display text-2xl">Team directory</h2>
 
-          <div className="overflow-x-auto border border-stone/80 bg-white">
+          <div className="overflow-x-auto border border-stone/80 bg-canvas">
             <table className="w-full min-w-[46rem] border-collapse text-left text-[0.84rem]">
               <thead>
                 <tr className="border-b border-stone/70 text-[0.64rem] uppercase tracking-[0.12em] text-charcoal/55">
@@ -70,7 +70,7 @@ export default async function AdminStaffPage() {
           </div>
         </section>
 
-        <aside className="border border-stone/80 bg-white p-6">
+        <aside className="border border-stone/80 bg-canvas p-6">
           <h2 className="font-display text-2xl">Add a staff member</h2>
           <p className="mb-5 mt-1 text-[0.82rem] leading-relaxed text-charcoal/65">
             Share the temporary password securely. Staff can sign in immediately and change it from

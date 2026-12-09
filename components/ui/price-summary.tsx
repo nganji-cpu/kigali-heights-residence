@@ -25,7 +25,7 @@ export function PriceSummary({
   const hasContent = breakdown.lines.length > 0;
 
   return (
-    <div className={cn("border border-stone/80 bg-white", className)}>
+    <div className={cn("border border-stone/80 bg-canvas", className)}>
       <div className="border-b border-stone/70 px-5 py-4">
         <h3 className="font-display text-2xl">{title}</h3>
       </div>

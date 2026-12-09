@@ -31,7 +31,7 @@ export default async function ReservationsPage() {
 
       <section className="shell py-14">
         {bookings.length === 0 ? (
-          <div className="border border-stone/80 bg-white p-8 text-[0.95rem] text-charcoal/70">
+          <div className="border border-stone/80 bg-canvas p-8 text-[0.95rem] text-charcoal/70">
             No reservations yet.{" "}
             <Link href="/book" className="text-charcoal underline-offset-4 hover:text-bronze hover:underline">
               Reserve your first stay
@@ -39,7 +39,7 @@ export default async function ReservationsPage() {
             .
           </div>
         ) : (
-          <div className="overflow-x-auto border border-stone/80 bg-white">
+          <div className="overflow-x-auto border border-stone/80 bg-canvas">
             <table className="w-full min-w-[46rem] border-collapse text-left text-[0.88rem]">
               <thead>
                 <tr className="border-b border-stone/70 text-[0.68rem] uppercase tracking-[0.12em] text-charcoal/60">
