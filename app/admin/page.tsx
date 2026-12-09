@@ -48,6 +48,45 @@ export default async function AdminOverviewPage() {
         <StatCard label="Payments received" value={formatUSD(stats.revenue)} hint="Completed payments" />
       </section>
 
+      <section className="grid gap-4 border border-stone/80 bg-white p-5 sm:grid-cols-2 xl:grid-cols-4">
+        <Link href="/admin/messages" className="group flex flex-col gap-1">
+          <span className="text-[0.66rem] uppercase tracking-[0.12em] text-charcoal/55">
+            Unread messages
+          </span>
+          <span className="font-display text-3xl leading-none group-hover:text-bronze">
+            {stats.unreadMessages}
+          </span>
+          <span className="text-[0.72rem] text-charcoal/60">Open the contact inbox →</span>
+        </Link>
+        <Link href="/admin/service-requests" className="group flex flex-col gap-1">
+          <span className="text-[0.66rem] uppercase tracking-[0.12em] text-charcoal/55">
+            Service requests
+          </span>
+          <span className="font-display text-3xl leading-none group-hover:text-bronze">
+            {stats.pendingServiceRequests}
+          </span>
+          <span className="text-[0.72rem] text-charcoal/60">Awaiting confirmation →</span>
+        </Link>
+        <Link href="/admin/reservations?status=confirmed" className="group flex flex-col gap-1">
+          <span className="text-[0.66rem] uppercase tracking-[0.12em] text-charcoal/55">
+            Arrivals in 7 days
+          </span>
+          <span className="font-display text-3xl leading-none group-hover:text-bronze">
+            {stats.upcomingCheckIns}
+          </span>
+          <span className="text-[0.72rem] text-charcoal/60">Confirmed check-ins →</span>
+        </Link>
+        <Link href="/admin/clients" className="group flex flex-col gap-1">
+          <span className="text-[0.66rem] uppercase tracking-[0.12em] text-charcoal/55">
+            Clients
+          </span>
+          <span className="font-display text-3xl leading-none group-hover:text-bronze">
+            {stats.totalUniqueClients}
+          </span>
+          <span className="text-[0.72rem] text-charcoal/60">Registered and guest bookers →</span>
+        </Link>
+      </section>
+
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl">Latest reservations</h2>
@@ -81,7 +120,7 @@ export default async function AdminOverviewPage() {
                   <tr key={reservation.reference} className="border-b border-stone/50 last:border-b-0">
                     <td className="px-4 py-3">
                       <Link
-                        href={`/admin/reservations?search=${reservation.reference}`}
+                        href={`/admin/reservations/${reservation.reference}`}
                         className="text-charcoal underline-offset-4 hover:text-bronze hover:underline"
                       >
                         {reservation.reference}

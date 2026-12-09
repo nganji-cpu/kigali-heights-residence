@@ -84,7 +84,15 @@ export async function startSession(userId: number): Promise<void> {
     const store = await cookies();
     store.set(SESSION_COOKIE_NAME, token, sessionCookieOptions(expiresAt));
   } catch (error) {
-    console.warn("Database unavailable during startSession:", error);
+    // Fail closed: never report a successful sign-in when the session could
+    // not be persisted. Otherwise the browser would hold no usable session and
+    // the caller would incorrectly redirect into a protected area.
+    console.error("Could not create a session:", error);
+    throw new ApiError(
+      503,
+      "SESSION_UNAVAILABLE",
+      "We could not start your session right now. Please try again in a moment.",
+    );
   }
 }
 

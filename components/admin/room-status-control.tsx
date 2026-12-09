@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { RoomStatus } from "@/types";
-import { postJson } from "@/lib/api-client";
+import { patchJson } from "@/lib/api-client";
 
 const options: Array<{ value: RoomStatus; label: string }> = [
   { value: "available", label: "Available to book" },
@@ -23,7 +23,7 @@ export function RoomStatusControl({ slug, status }: { slug: string; status: Room
     setBusy(true);
     setError(null);
 
-    const result = await postJson<{ ok: boolean }>(`/api/admin/rooms/${slug}`, { status: value });
+    const result = await patchJson<{ ok: boolean }>(`/api/admin/rooms/${slug}`, { status: value });
 
     if (!result.ok) {
       setError(result.message);

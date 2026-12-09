@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { StatusMessage } from "@/components/ui/status-message";
-import { postJson } from "@/lib/api-client";
+import { patchJson } from "@/lib/api-client";
 import type { AuthUser } from "@/types";
 
 export function ProfileForm({ user }: { user: AuthUser }) {
@@ -27,7 +27,7 @@ export function ProfileForm({ user }: { user: AuthUser }) {
     setMessage(null);
     setErrors({});
 
-    const result = await postJson<{ user: AuthUser }>("/api/account/profile", {
+    const result = await patchJson<{ user: AuthUser }>("/api/account/profile", {
       fullName: values.fullName.trim(),
       email: values.email.trim(),
       phone: values.phone.trim(),

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import type { AdminNoteRecord, AdminReplyRecord } from "@/types";
 
 export function AdminPageHeader({
   eyebrow,
@@ -89,3 +90,112 @@ export function EmptyState({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/** A definition-list style detail row for record pages. */
+export function DetailField({
+  label,
+  children,
+  className,
+}: {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-1", className)}>
+      <dt className="text-[0.64rem] uppercase tracking-[0.12em] text-charcoal/50">{label}</dt>
+      <dd className="text-[0.88rem] leading-relaxed text-charcoal">{children}</dd>
+    </div>
+  );
+}
+
+/** Shared panel wrapper for detail screens. */
+export function DetailPanel({
+  title,
+  action,
+  children,
+  className,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("flex min-w-0 flex-col gap-4 border border-stone/80 bg-white p-6", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-2xl">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function formatTimestamp(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+export function ReplyList({ replies }: { replies: AdminReplyRecord[] }) {
+  if (replies.length === 0) {
+    return <p className="text-[0.84rem] text-charcoal/60">No replies recorded yet.</p>;
+  }
+
+  return (
+    <ol className="flex flex-col gap-3">
+      {replies.map((reply) => {
+        const fromTeam = reply.senderType !== "customer";
+        return (
+          <li
+            key={reply.id}
+            className={cn(
+              "border px-4 py-3",
+              fromTeam ? "border-bronze/30 bg-bronze/5" : "border-stone/70 bg-stone/10",
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[0.8rem] font-medium text-charcoal">
+                {reply.senderName}
+                <span className="ml-2 text-[0.64rem] uppercase tracking-[0.1em] text-charcoal/45">
+                  {reply.senderType}
+                </span>
+              </p>
+              <p className="text-[0.68rem] text-charcoal/50">{formatTimestamp(reply.createdAt)}</p>
+            </div>
+            <p className="mt-2 whitespace-pre-wrap text-[0.86rem] leading-relaxed text-charcoal/80">
+              {reply.message}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function NoteList({ notes }: { notes: AdminNoteRecord[] }) {
+  if (notes.length === 0) {
+    return <p className="text-[0.84rem] text-charcoal/60">No internal notes recorded yet.</p>;
+  }
+
+  return (
+    <ul className="flex flex-col gap-3">
+      {notes.map((note) => (
+        <li key={note.id} className="border border-stone/70 bg-stone/10 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[0.8rem] font-medium text-charcoal">{note.userName}</p>
+            <p className="text-[0.68rem] text-charcoal/50">{formatTimestamp(note.createdAt)}</p>
+          </div>
+          <p className="mt-2 whitespace-pre-wrap text-[0.86rem] leading-relaxed text-charcoal/80">
+            {note.note}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+

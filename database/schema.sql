@@ -179,6 +179,20 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
+-- Generic request throttling for public write endpoints (registration and
+-- contact form). Keys are hashed with AUTH_SECRET; raw IP addresses are never
+-- stored. Rows older than a day can be pruned safely.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS request_rate_limits (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  bucket VARCHAR(40) NOT NULL,
+  key_hash CHAR(64) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_request_rate_limit_bucket (bucket, key_hash, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
 -- Password reset requests. Only a SHA-256 hash of the emailed token is stored.
 -- Every request is recorded (including unknown email addresses) so the
 -- endpoint can be rate-limited without revealing whether an account exists.

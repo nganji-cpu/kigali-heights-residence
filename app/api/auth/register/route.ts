@@ -1,9 +1,10 @@
 import { connection, type NextRequest } from "next/server";
 import { createUser, findUserByEmail } from "@/lib/server/accounts";
-import { hashPassword, startSession } from "@/lib/server/auth";
+import { getClientIp, hashPassword, startSession } from "@/lib/server/auth";
 import { ApiError } from "@/lib/server/errors";
 import { assertSameOrigin, errorResponse, jsonOk, readJson } from "@/lib/server/http";
 import { notifyAdminNewCustomer, notifyWelcome, runInBackground } from "@/lib/server/notifications";
+import { checkRequestRateLimit } from "@/lib/server/rate-limit";
 import { parseRegisterBody } from "@/lib/server/validation";
 
 /**
@@ -18,6 +19,20 @@ export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
     const input = parseRegisterBody(await readJson(request));
+
+    const limit = await checkRequestRateLimit({
+      bucket: "register",
+      key: getClientIp(request),
+      limit: 5,
+      windowMinutes: 60,
+    });
+    if (limit.limited) {
+      throw new ApiError(
+        429,
+        "RATE_LIMITED",
+        "Several accounts were created from this connection recently. Please wait before trying again.",
+      );
+    }
 
     const existing = await findUserByEmail(input.email);
     if (existing) {

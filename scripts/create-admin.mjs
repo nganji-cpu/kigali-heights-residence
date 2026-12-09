@@ -125,7 +125,7 @@ try {
   if (generatedPassword) {
     console.log("\nTemporary password (shown once):");
     console.log(`  ${password}`);
-    console.log("\nSign in at /login and change it from the account profile page.");
+    console.log("\nSign in at /admin/login and change it from /dashboard/profile.");
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);

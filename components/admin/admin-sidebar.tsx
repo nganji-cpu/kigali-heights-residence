@@ -25,7 +25,7 @@ import type { AuthUser } from "@/types";
 
 const primaryLinks = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, adminOnly: false },
-  { href: "/admin/bookings", label: "Reservations", icon: CalendarCheck, adminOnly: false },
+  { href: "/admin/reservations", label: "Reservations", icon: CalendarCheck, adminOnly: false },
   { href: "/admin/clients", label: "Clients", icon: Users, adminOnly: false },
   { href: "/admin/messages", label: "Messages", icon: Inbox, adminOnly: false },
   { href: "/admin/service-requests", label: "Service Requests", icon: Sparkles, adminOnly: false },

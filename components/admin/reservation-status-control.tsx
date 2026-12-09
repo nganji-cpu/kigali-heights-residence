@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { BookingStatus } from "@/types";
-import { postJson } from "@/lib/api-client";
+import { patchJson } from "@/lib/api-client";
 
 const options: Array<{ value: "pending" | "confirmed" | "cancelled"; label: string }> = [
   { value: "pending", label: "Pending" },
@@ -28,7 +28,7 @@ export function ReservationStatusControl({
     setBusy(true);
     setError(null);
 
-    const result = await postJson<{ ok: boolean }>(
+    const result = await patchJson<{ ok: boolean }>(
       `/api/admin/reservations/${reference}`,
       { status: value },
     );

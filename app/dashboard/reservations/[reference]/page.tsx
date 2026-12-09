@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ButtonLink } from "@/components/ui/button";
 import { getSessionUser } from "@/lib/server/auth";
+import { listPaymentsForBooking } from "@/lib/server/admin";
 import { getBookingForUser } from "@/lib/server/repository";
 import { formatDateLong, formatUSD } from "@/lib/utils";
 
@@ -30,6 +31,13 @@ export default async function ReservationDetailPage({
 
   const booking = await getBookingForUser(user.id, reference);
   if (!booking) notFound();
+
+  const payments = await listPaymentsForBooking(booking.reference);
+  const paidTotal = payments
+    .filter((payment) => payment.status === "completed")
+    .reduce((sum, payment) => sum + payment.amount, 0);
+  const balance = Math.round((booking.price.total - paidTotal) * 100) / 100;
+  const replies = booking.replies ?? [];
 
   return (
     <section className="shell py-14">
@@ -117,6 +125,43 @@ export default async function ReservationDetailPage({
             </p>
           </div>
 
+          <div className="flex flex-col gap-4 border border-stone/80 bg-white p-6">
+            <h2 className="font-display text-2xl">Payments</h2>
+            <div className="flex items-center justify-between text-[0.86rem]">
+              <span className="text-charcoal/65">Paid</span>
+              <span>{formatUSD(paidTotal)}</span>
+            </div>
+            <div className="flex items-center justify-between text-[0.86rem]">
+              <span className="text-charcoal/65">Balance</span>
+              <span className={balance > 0 ? "text-bronze" : "text-sage"}>
+                {formatUSD(balance)}
+              </span>
+            </div>
+            {payments.length > 0 ? (
+              <ul className="flex flex-col gap-2 border-t border-stone/70 pt-4">
+                {payments.map((payment) => (
+                  <li key={payment.id} className="flex items-start justify-between gap-4 text-[0.82rem]">
+                    <span className="flex flex-col">
+                      <span className="capitalize">{payment.method.replace("_", " ")}</span>
+                      <span className="text-[0.7rem] text-charcoal/55">
+                        {payment.status}
+                        {payment.paidAt
+                          ? ` · ${new Date(payment.paidAt).toLocaleDateString()}`
+                          : ` · ${new Date(payment.createdAt).toLocaleDateString()}`}
+                      </span>
+                    </span>
+                    <span className="shrink-0">{formatUSD(payment.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="border-t border-stone/70 pt-4 text-[0.8rem] text-charcoal/60">
+                No payments have been recorded against this reservation yet. The residence team will
+                confirm the payment arrangement with you.
+              </p>
+            )}
+          </div>
+
           <div className="flex flex-wrap gap-3">
             <ButtonLink href="/services" variant="secondary" size="sm">
               Add a guest service
@@ -126,6 +171,48 @@ export default async function ReservationDetailPage({
             </ButtonLink>
           </div>
         </div>
+      </div>
+
+      <div className="mt-8 border border-stone/80 bg-white p-6 sm:p-8">
+        <h2 className="font-display text-2xl">Messages from the residence</h2>
+        <p className="mb-5 mt-1 text-[0.84rem] text-charcoal/60">
+          Updates from the team about this reservation appear here and are emailed to you when the
+          residence has email delivery configured.
+        </p>
+        {replies.length === 0 ? (
+          <p className="text-[0.86rem] text-charcoal/60">
+            No messages yet. If you have a question, use the contact link above and mention your
+            reference.
+          </p>
+        ) : (
+          <ol className="flex flex-col gap-3">
+            {replies.map((reply) => (
+              <li
+                key={reply.id}
+                className={
+                  reply.senderType === "customer"
+                    ? "border border-stone/70 bg-stone/10 px-4 py-3"
+                    : "border border-bronze/30 bg-bronze/5 px-4 py-3"
+                }
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[0.82rem] font-medium">
+                    {reply.senderName}
+                    <span className="ml-2 text-[0.64rem] uppercase tracking-[0.1em] text-charcoal/45">
+                      {reply.senderType === "customer" ? "you" : "residence team"}
+                    </span>
+                  </p>
+                  <p className="text-[0.7rem] text-charcoal/50">
+                    {new Date(reply.createdAt).toLocaleString()}
+                  </p>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-[0.9rem] leading-relaxed text-charcoal/80">
+                  {reply.message}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </section>
   );

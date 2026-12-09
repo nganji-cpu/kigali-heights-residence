@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { UserStatus } from "@/types";
-import { postJson } from "@/lib/api-client";
+import { patchJson } from "@/lib/api-client";
 
 const options: Array<{ value: UserStatus; label: string }> = [
   { value: "active", label: "Active" },
@@ -22,7 +22,7 @@ export function StaffStatusControl({ id, status }: { id: number; status: UserSta
     setBusy(true);
     setError(null);
 
-    const result = await postJson<{ user: unknown }>(`/api/admin/staff/${id}`, { status: value });
+    const result = await patchJson<{ user: unknown }>(`/api/admin/staff/${id}`, { status: value });
 
     if (!result.ok) {
       setError(result.message);

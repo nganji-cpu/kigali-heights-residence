@@ -15,7 +15,7 @@ export function AdminTopNav({ user }: { user: AuthUser }) {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-    router.push(`/admin/bookings?search=${encodeURIComponent(searchQuery.trim())}`);
+    router.push(`/admin/reservations?search=${encodeURIComponent(searchQuery.trim())}`);
   }
 
   async function handleSignOut() {

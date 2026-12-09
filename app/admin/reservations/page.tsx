@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { listAdminReservations } from "@/lib/server/admin";
 import { requireAdminPage } from "@/lib/server/auth";
@@ -88,7 +89,12 @@ export default async function AdminReservationsPage({
               {reservations.map((reservation) => (
                 <tr key={reservation.reference} className="border-b border-stone/50 last:border-b-0">
                   <td className="px-4 py-4">
-                    <p className="text-charcoal">{reservation.reference}</p>
+                    <Link
+                      href={`/admin/reservations/${reservation.reference}`}
+                      className="text-charcoal underline-offset-4 hover:text-bronze hover:underline"
+                    >
+                      {reservation.reference}
+                    </Link>
                     <p className="text-[0.68rem] text-charcoal/55">
                       {new Date(reservation.createdAt).toLocaleDateString()}
                     </p>

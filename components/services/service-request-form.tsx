@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
@@ -113,6 +114,17 @@ export function ServiceRequestForm({ services }: ServiceRequestFormProps) {
       onSubmit={handleSubmit}
       className="flex flex-col gap-5 border border-stone/80 bg-white p-6 sm:p-8"
     >
+      <p className="text-[0.8rem] leading-relaxed text-charcoal/70">
+        No sign-in is needed to add a service with a booking reference. If you have an account,{" "}
+        <Link
+          href="/login"
+          className="text-charcoal underline underline-offset-4 hover:text-bronze"
+        >
+          sign in
+        </Link>{" "}
+        to see the request on your reservation and follow its status.
+      </p>
+
       <Field
         id="service-reference"
         label="Booking reference"

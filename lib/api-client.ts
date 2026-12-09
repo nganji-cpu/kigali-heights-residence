@@ -4,6 +4,8 @@ export type JsonResult<T> =
   | { ok: true; data: T }
   | { ok: false; message: string; fields?: Record<string, string> };
 
+export type JsonMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -16,23 +18,24 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
 }
 
 /**
- * Small JSON POST helper for the client forms.
+ * Small JSON request helper for the client forms.
  *
  * It never throws for an expected HTTP error: callers get a discriminated
  * result they can render. Network failures are handled separately so a guest
  * sees a useful message instead of an unhandled rejection.
  */
-export async function postJson<T>(
+export async function requestJson<T>(
+  method: JsonMethod,
   url: string,
-  body: unknown,
+  body?: unknown,
 ): Promise<JsonResult<T>> {
   let response: Response;
 
   try {
     response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     return {
@@ -64,4 +67,14 @@ export async function postJson<T>(
   }
 
   return { ok: true, data: payload as T };
+}
+
+/** JSON POST helper. */
+export function postJson<T>(url: string, body: unknown): Promise<JsonResult<T>> {
+  return requestJson<T>("POST", url, body);
+}
+
+/** JSON PATCH helper for partial updates. */
+export function patchJson<T>(url: string, body: unknown): Promise<JsonResult<T>> {
+  return requestJson<T>("PATCH", url, body);
 }

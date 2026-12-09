@@ -25,8 +25,9 @@ const statuses = [
 
 export function PaymentForm({ references }: { references: string[] }) {
   const router = useRouter();
+  const initialReference = references.length === 1 ? references[0] : "";
   const [values, setValues] = useState({
-    bookingReference: "",
+    bookingReference: initialReference,
     amount: "",
     method: "bank_transfer",
     status: "completed",
@@ -72,7 +73,7 @@ export function PaymentForm({ references }: { references: string[] }) {
     setSuccess(true);
     setMessage(`Payment recorded for ${result.data.payment.bookingReference}.`);
     setValues({
-      bookingReference: "",
+      bookingReference: initialReference,
       amount: "",
       method: "bank_transfer",
       status: "completed",

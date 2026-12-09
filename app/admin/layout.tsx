@@ -16,7 +16,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   await connection();
   const user = await getSessionUser();
 
-  // For unauthenticated pages like /admin/login, render without admin sidebar/topnav
+  // /admin/login lives inside this layout, so it must never redirect here —
+  // a signed-in customer needs to reach the portal form to switch accounts.
+  // Portal pages call requireAdminPage() themselves; that is the security gate.
   if (!user || (user.role !== "admin" && user.role !== "staff")) {
     return <>{children}</>;
   }

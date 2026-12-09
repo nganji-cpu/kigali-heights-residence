@@ -3,13 +3,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, UserRound, X } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Wordmark } from "@/components/layout/wordmark";
-import { useSession } from "@/components/auth/use-session";
+import { notifySessionChanged, useSession } from "@/components/auth/use-session";
 import { primaryNav } from "@/data/site";
 import { postJson } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+
+const customerNav = [
+  { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/reservations", label: "Reservations" },
+  { href: "/dashboard/drafts", label: "Saved drafts" },
+  { href: "/dashboard/profile", label: "Profile" },
+] as const;
 
 function isActivePath(pathname: string, href: string): boolean {
   const base = href.split("?")[0];
@@ -17,20 +24,31 @@ function isActivePath(pathname: string, href: string): boolean {
   return pathname === base || pathname.startsWith(`${base}/`);
 }
 
+function isActiveDashboardPath(pathname: string, href: string): boolean {
+  if (href === "/dashboard") return pathname === "/dashboard";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user } = useSession();
+  const { user, loading } = useSession();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
+  const isDashboardRoute = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const isStaffOrAdmin = user?.role === "admin" || user?.role === "staff";
+  const showCustomerHeader = isDashboardRoute && !isStaffOrAdmin;
   const accountHref = user?.role === "customer" ? "/dashboard" : "/admin";
   const accountLabel = user?.role === "customer" ? "My account" : "Operations portal";
+  const customerName = user?.fullName?.trim() || "My account";
+  const customerEmail = user?.email ?? "";
 
   async function handleSignOut() {
     if (signingOut) return;
     setSigningOut(true);
     await postJson("/api/auth/logout", {});
+    notifySessionChanged();
     setOpen(false);
     router.push("/");
     router.refresh();
@@ -60,10 +78,12 @@ export function SiteHeader() {
       <div className="shell flex h-17 items-center justify-between gap-6 lg:h-19">
         <Wordmark compact />
 
-        <nav aria-label="Primary" className="hidden lg:block">
+        <nav aria-label={showCustomerHeader ? "Account" : "Primary"} className="hidden lg:block">
           <ul className="flex items-center gap-7 xl:gap-9">
-            {primaryNav.map((item) => {
-              const active = isActivePath(pathname, item.href);
+            {(showCustomerHeader ? customerNav : primaryNav).map((item) => {
+              const active = showCustomerHeader
+                ? isActiveDashboardPath(pathname, item.href)
+                : isActivePath(pathname, item.href);
               return (
                 <li key={item.href}>
                   <Link
@@ -90,13 +110,39 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {user ? (
+          {showCustomerHeader ? (
+            <div className="hidden items-center gap-3 lg:flex">
+              <div className="hidden max-w-[14rem] items-center gap-2 border-l border-stone/80 pl-5 xl:flex">
+                <span className="flex size-8 items-center justify-center rounded-full bg-sand/80 text-charcoal/70">
+                  <UserRound aria-hidden="true" className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[0.76rem] font-medium text-charcoal">{customerName}</p>
+                  {customerEmail ? (
+                    <p className="truncate text-[0.68rem] text-charcoal/55">{customerEmail}</p>
+                  ) : null}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="inline-flex items-center gap-2 px-3 py-2 text-[0.82rem] text-charcoal/75 transition-colors hover:text-charcoal disabled:opacity-45"
+              >
+                <LogOut aria-hidden="true" className="size-4" />
+                <span>{signingOut ? "Signing out..." : "Log out"}</span>
+              </button>
+            </div>
+          ) : user ? (
             <>
               <Link
                 href={accountHref}
-                className="hidden sm:inline-flex items-center px-3 py-2 text-[0.82rem] text-charcoal/75 transition-colors hover:text-charcoal"
+                className="hidden sm:inline-flex items-center gap-2 px-3 py-2 text-[0.82rem] text-charcoal/75 transition-colors hover:text-charcoal"
               >
-                {accountLabel}
+                <UserRound aria-hidden="true" className="size-4 text-charcoal/60" />
+                <span className="max-w-[10rem] truncate">
+                  {user.role === "customer" ? customerName : accountLabel}
+                </span>
               </Link>
               <button
                 type="button"
@@ -104,7 +150,7 @@ export function SiteHeader() {
                 disabled={signingOut}
                 className="hidden sm:inline-flex items-center px-3 py-2 text-[0.82rem] text-charcoal/75 transition-colors hover:text-charcoal disabled:opacity-45"
               >
-                {signingOut ? "Signing out..." : "Sign out"}
+                {signingOut ? "Signing out..." : "Log out"}
               </button>
             </>
           ) : (
@@ -116,9 +162,11 @@ export function SiteHeader() {
             </Link>
           )}
 
-          <ButtonLink href="/book" size="sm" className="hidden sm:inline-flex">
-            Reserve
-          </ButtonLink>
+          {!showCustomerHeader ? (
+            <ButtonLink href="/book" size="sm" className="hidden sm:inline-flex">
+              Reserve
+            </ButtonLink>
+          ) : null}
 
           <button
             type="button"
@@ -147,48 +195,83 @@ export function SiteHeader() {
         )}
       >
         <nav aria-label="Mobile" className="shell">
-          <ul className="flex flex-col divide-y divide-stone/70 border-y border-stone/70">
-            {primaryNav.map((item) => {
-              const active = isActivePath(pathname, item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    tabIndex={open ? undefined : -1}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setOpen(false)}
-                    className="flex flex-col gap-1.5 py-5"
-                  >
-                    <span
-                      className={cn(
-                        "font-display text-3xl leading-none",
-                        active ? "text-bronze" : "text-charcoal",
-                      )}
+          {showCustomerHeader ? (
+            <div className="border-y border-stone/70">
+              <div className="border-b border-stone/70 py-5">
+                <p className="eyebrow text-bronze">Your account</p>
+                <p className="mt-3 font-display text-3xl leading-none text-charcoal">{customerName}</p>
+                {customerEmail ? (
+                  <p className="mt-2 text-[0.82rem] text-charcoal/65">{customerEmail}</p>
+                ) : null}
+              </div>
+              <ul className="flex flex-col divide-y divide-stone/70">
+                {customerNav.map((item) => {
+                  const active = isActiveDashboardPath(pathname, item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        tabIndex={open ? undefined : -1}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => setOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between py-5 font-display text-3xl leading-none",
+                          active ? "text-bronze" : "text-charcoal",
+                        )}
+                      >
+                        <span>{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : (
+            <ul className="flex flex-col divide-y divide-stone/70 border-y border-stone/70">
+              {primaryNav.map((item) => {
+                const active = isActivePath(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      tabIndex={open ? undefined : -1}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setOpen(false)}
+                      className="flex flex-col gap-1.5 py-5"
                     >
-                      {item.label}
-                    </span>
-                    <span className="text-[0.8rem] leading-relaxed text-charcoal/70">
-                      {item.description}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                      <span
+                        className={cn(
+                          "font-display text-3xl leading-none",
+                          active ? "text-bronze" : "text-charcoal",
+                        )}
+                      >
+                        {item.label}
+                      </span>
+                      <span className="text-[0.8rem] leading-relaxed text-charcoal/70">
+                        {item.description}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
 
           <div className="mt-8 space-y-3">
             {user ? (
               <>
-                <ButtonLink
-                  href={accountHref}
-                  variant="secondary"
-                  size="lg"
-                  tabIndex={open ? undefined : -1}
-                  onClick={() => setOpen(false)}
-                  className="w-full"
-                >
-                  {accountLabel}
-                </ButtonLink>
+                {!showCustomerHeader ? (
+                  <ButtonLink
+                    href={accountHref}
+                    variant="secondary"
+                    size="lg"
+                    tabIndex={open ? undefined : -1}
+                    onClick={() => setOpen(false)}
+                    className="w-full"
+                  >
+                    {accountLabel}
+                  </ButtonLink>
+                ) : null}
                 <button
                   type="button"
                   onClick={handleSignOut}
@@ -196,7 +279,7 @@ export function SiteHeader() {
                   tabIndex={open ? undefined : -1}
                   className="w-full border border-stone px-8 py-4 text-[0.88rem] text-charcoal/75 transition-colors hover:border-charcoal hover:text-charcoal disabled:opacity-45"
                 >
-                  {signingOut ? "Signing out..." : "Sign out"}
+                  {signingOut ? "Signing out..." : "Log out"}
                 </button>
               </>
             ) : (
@@ -212,15 +295,17 @@ export function SiteHeader() {
               </ButtonLink>
             )}
 
-            <ButtonLink
-              href="/book"
-              size="lg"
-              tabIndex={open ? undefined : -1}
-              onClick={() => setOpen(false)}
-              className="w-full"
-            >
-              Reserve your stay
-            </ButtonLink>
+            {!showCustomerHeader ? (
+              <ButtonLink
+                href="/book"
+                size="lg"
+                tabIndex={open ? undefined : -1}
+                onClick={() => setOpen(false)}
+                className="w-full"
+              >
+                Reserve your stay
+              </ButtonLink>
+            ) : null}
           </div>
         </nav>
       </div>
