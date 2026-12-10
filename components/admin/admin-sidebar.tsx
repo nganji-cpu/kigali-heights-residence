@@ -86,7 +86,10 @@ export function AdminSidebar({ user }: { user: AuthUser }) {
             <Link
               key={link.href}
               href={link.href}
-              onClick={() => setMobileOpen(false)}
+              onClick={() => {
+                setMobileOpen(false);
+                router.push(link.href);
+              }}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 text-[0.84rem] transition-colors rounded-none",
