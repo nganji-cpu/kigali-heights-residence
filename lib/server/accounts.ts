@@ -175,11 +175,11 @@ export async function listCustomers(): Promise<AdminCustomerSummary[]> {
     const [rows] = await pool.query<CustomerRow[]>(
       `SELECT
          u.id,
-         u.full_name AS fullName,
-         u.email,
-         u.phone,
-         u.status,
-         u.created_at AS createdAt,
+         ANY_VALUE(u.full_name) AS fullName,
+         ANY_VALUE(u.email) AS email,
+         ANY_VALUE(u.phone) AS phone,
+         ANY_VALUE(u.status) AS status,
+         ANY_VALUE(u.created_at) AS createdAt,
          COUNT(b.id) AS reservationCount,
          COALESCE(SUM(
            CASE WHEN b.status IN ('pending', 'confirmed') THEN b.total ELSE 0 END

@@ -258,8 +258,8 @@ export async function listAdminReservations(
        b.guest_name AS guestName,
        b.guest_email AS guestEmail,
        b.guest_phone AS guestPhone,
-       r.name AS roomName,
-       r.slug AS roomSlug,
+       ANY_VALUE(r.name) AS roomName,
+       ANY_VALUE(r.slug) AS roomSlug,
        b.check_in AS checkIn,
        b.check_out AS checkOut,
        b.nights,
@@ -311,8 +311,8 @@ export async function getAdminUpcomingArrivals(limit = 6): Promise<AdminReservat
        b.guest_name AS guestName,
        b.guest_email AS guestEmail,
        b.guest_phone AS guestPhone,
-       r.name AS roomName,
-       r.slug AS roomSlug,
+       ANY_VALUE(r.name) AS roomName,
+       ANY_VALUE(r.slug) AS roomSlug,
        b.check_in AS checkIn,
        b.check_out AS checkOut,
        b.nights,
@@ -364,8 +364,8 @@ export async function getAdminUpcomingDepartures(limit = 6): Promise<AdminReserv
        b.guest_name AS guestName,
        b.guest_email AS guestEmail,
        b.guest_phone AS guestPhone,
-       r.name AS roomName,
-       r.slug AS roomSlug,
+       ANY_VALUE(r.name) AS roomName,
+       ANY_VALUE(r.slug) AS roomSlug,
        b.check_in AS checkIn,
        b.check_out AS checkOut,
        b.nights,
@@ -1258,7 +1258,7 @@ export async function getAdminClientProfile(email: string): Promise<ClientProfil
     `SELECT
        b.reference, b.status, b.user_id AS customerId,
        b.guest_name AS guestName, b.guest_email AS guestEmail, b.guest_phone AS guestPhone,
-       r.name AS roomName, r.slug AS roomSlug,
+       ANY_VALUE(r.name) AS roomName, ANY_VALUE(r.slug) AS roomSlug,
        b.check_in AS checkIn, b.check_out AS checkOut,
        b.nights, b.guests, b.total,
        COALESCE(SUM(CASE WHEN p.status = 'completed' THEN p.amount ELSE 0 END), 0) AS paidTotal,
@@ -1568,7 +1568,7 @@ export async function getReportSummary(): Promise<ReportSummary> {
 
   const [roomRows] = await pool.query<RoomReportDbRow[]>(
     `SELECT
-       r.name AS roomName,
+       ANY_VALUE(r.name) AS roomName,
        COUNT(b.id) AS reservations,
        COALESCE(SUM(b.total), 0) AS revenue
      FROM rooms r
@@ -1579,7 +1579,7 @@ export async function getReportSummary(): Promise<ReportSummary> {
 
   const [customerRows] = await pool.query<CustomerReportRow[]>(
     `SELECT
-       u.full_name AS label,
+       ANY_VALUE(u.full_name) AS label,
        COALESCE(SUM(b.total), 0) AS value
      FROM users u
      JOIN bookings b ON b.user_id = u.id AND b.status IN ('pending', 'confirmed')

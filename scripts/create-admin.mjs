@@ -42,6 +42,12 @@ const config = {
   password: process.env.DB_PASSWORD ?? "",
   database: process.env.DB_NAME ?? "kigali_heights_residence",
   charset: "utf8mb4",
+  // TiDB Cloud Serverless requires TLS. Node.js verifies the server
+  // certificate using the built-in Mozilla CA bundle, so no CA path is needed.
+  ssl: {
+    minVersion: "TLSv1.2",
+    rejectUnauthorized: true,
+  },
 };
 
 function readArg(name) {
