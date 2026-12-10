@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Bell, LogOut, Search } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { postJson } from "@/lib/api-client";
+import { NotificationBadge } from "@/components/admin/notification-badge";
 import type { AuthUser } from "@/types";
 
 export function AdminTopNav({ user }: { user: AuthUser }) {
@@ -54,6 +55,7 @@ export function AdminTopNav({ user }: { user: AuthUser }) {
         >
           <Bell className="size-4" />
         </Link>
+        <NotificationBadge endpoint="/api/admin/stats" label="Messages" />
 
         {/* User profile chip */}
         <div className="hidden sm:flex items-center gap-2.5 border-l border-stone/70 pl-4">
