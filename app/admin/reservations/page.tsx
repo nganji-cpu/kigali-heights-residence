@@ -35,6 +35,14 @@ export default async function AdminReservationsPage({
         eyebrow="Reservations"
         title="Reservations."
         description="Pending reservations hold their dates. Confirm a stay once payment or approval is arranged; cancel to release the dates."
+        action={
+          <Link
+            href="/admin/reservations/new"
+            className="inline-flex items-center justify-center border border-charcoal bg-charcoal px-4 py-2.5 text-[0.78rem] text-ivory transition-colors hover:bg-ink"
+          >
+            New walk-in reservation
+          </Link>
+        }
       />
 
       <form method="get" className="flex flex-wrap items-end gap-3 border border-stone/80 bg-canvas p-4">

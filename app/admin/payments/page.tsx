@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { listAdminReservations, listPayments } from "@/lib/server/admin";
 import { requireAdminPage } from "@/lib/server/auth";
@@ -26,6 +27,14 @@ export default async function AdminPaymentsPage() {
         eyebrow="Payments"
         title="Payments."
         description="Record payments received outside the site. The server refuses a completed payment that exceeds the booking balance."
+        action={
+          <Link
+            href="/admin/reservations/new"
+            className="inline-flex items-center justify-center border border-charcoal bg-charcoal px-4 py-2.5 text-[0.78rem] text-ivory transition-colors hover:bg-ink"
+          >
+            New walk-in reservation
+          </Link>
+        }
       />
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">

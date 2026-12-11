@@ -177,6 +177,39 @@ try {
   }
 
   // -------------------------------------------------------------------------
+  // bookings.source + created_by_user_id (walk-in reservations)
+  // -------------------------------------------------------------------------
+  if (!(await hasColumn(connection, "bookings", "source"))) {
+    console.log("Adding bookings.source ...");
+    await connection.query(
+      "ALTER TABLE bookings ADD COLUMN source ENUM('ONLINE', 'WALK_IN') NOT NULL DEFAULT 'ONLINE' AFTER status",
+    );
+  }
+  if (!(await hasIndex(connection, "bookings", "idx_bookings_source"))) {
+    console.log("Adding index idx_bookings_source ...");
+    await connection.query("ALTER TABLE bookings ADD KEY idx_bookings_source (source)");
+  }
+  if (!(await hasColumn(connection, "bookings", "created_by_user_id"))) {
+    console.log("Adding bookings.created_by_user_id ...");
+    await connection.query(
+      "ALTER TABLE bookings ADD COLUMN created_by_user_id INT UNSIGNED NULL AFTER source",
+    );
+  }
+  if (!(await hasIndex(connection, "bookings", "idx_bookings_created_by"))) {
+    console.log("Adding index idx_bookings_created_by ...");
+    await connection.query("ALTER TABLE bookings ADD KEY idx_bookings_created_by (created_by_user_id)");
+  }
+  if (!(await hasConstraint(connection, "bookings", "fk_bookings_created_by"))) {
+    console.log("Adding foreign key fk_bookings_created_by ...");
+    await connection.query(
+      `ALTER TABLE bookings
+         ADD CONSTRAINT fk_bookings_created_by
+         FOREIGN KEY (created_by_user_id) REFERENCES users (id)
+         ON UPDATE CASCADE ON DELETE SET NULL`,
+    );
+  }
+
+  // -------------------------------------------------------------------------
   // contact_messages status & timestamps
   // -------------------------------------------------------------------------
   if (!(await hasColumn(connection, "contact_messages", "status"))) {

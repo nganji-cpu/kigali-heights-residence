@@ -575,8 +575,146 @@ export function parseRoomStatusBody(body: unknown): AdminRoomStatus {
   return status as AdminRoomStatus;
 }
 
+
 export const PAYMENT_METHODS = ["cash", "bank_transfer", "card", "mobile_money", "other"] as const;
 export const PAYMENT_STATUSES = ["pending", "completed", "failed", "refunded"] as const;
+export interface AdminWalkInBookingInput {
+  roomSlug: string;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  fullName: string;
+  email: string;
+  phone: string;
+  requests: string;
+  serviceSlugs: string[];
+  userId: number | null;
+  status: "pending" | "confirmed";
+  payment: null | {
+    amount: number;
+    method: "cash" | "bank_transfer" | "card" | "mobile_money" | "other";
+    status: "pending" | "completed" | "failed" | "refunded";
+    transactionReference: string;
+    paidAt: string | null;
+    notes: string;
+  };
+}
+
+/** Validates POST /api/admin/reservations (walk-in reservation). */
+export function parseAdminWalkInBookingBody(body: unknown): AdminWalkInBookingInput {
+  const input = asRecord(body);
+  const fields: Record<string, string> = {};
+
+  const roomSlug = readObjectField(input, "roomSlug");
+  if (!roomSlug) fields.roomSlug = "Select an apartment.";
+
+  const checkIn = readObjectField(input, "checkIn");
+  const checkOut = readObjectField(input, "checkOut");
+  if (!checkIn) fields.checkIn = "Select an arrival date.";
+  if (!checkOut) fields.checkOut = "Select a departure date.";
+  if (checkIn && !isValidISODate(checkIn)) fields.checkIn = "Use a valid arrival date.";
+  if (checkOut && !isValidISODate(checkOut)) fields.checkOut = "Use a valid departure date.";
+  if (checkIn && isValidISODate(checkIn) && checkIn < serverTodayISO()) {
+    fields.checkIn = "Arrival cannot be earlier than today.";
+  }
+  if (checkIn && checkOut && isValidISODate(checkIn) && isValidISODate(checkOut) && checkOut <= checkIn) {
+    fields.checkOut = "Departure must be after arrival.";
+  }
+
+  const rawGuests = input.guests;
+  const guests = typeof rawGuests === "number" ? rawGuests : Number.parseInt(String(rawGuests ?? ""), 10);
+  if (!Number.isInteger(guests) || guests < 1 || guests > MAX_GUESTS) {
+    fields.guests = `Select between 1 and ${MAX_GUESTS} guests.`;
+  }
+
+  const fullName = readObjectField(input, "fullName");
+  if (fullName.length < 2) fields.fullName = "Enter the guest's full name.";
+  else if (fullName.length > 120) fields.fullName = "Keep the name under 120 characters.";
+
+  const email = readObjectField(input, "email").toLowerCase();
+  validateEmail(email, fields);
+  if (!fields.email && email.length > 190) fields.email = "This email address is too long.";
+
+  const phone = readObjectField(input, "phone");
+  if (phone.length < 7) fields.phone = "Enter the guest's phone number.";
+  else if (phone.length > 40) fields.phone = "Keep the phone number under 40 characters.";
+  else if (!/^[+()ds-]+$/.test(phone)) fields.phone = "Use digits and common phone symbols only.";
+
+  const requests = readString(input.requests).trim();
+  if (requests.length > 2000) fields.requests = "Keep requests under 2000 characters.";
+
+  const serviceSlugs = Array.isArray(input.serviceSlugs)
+    ? Array.from(new Set(input.serviceSlugs.filter((v): v is string => typeof v === "string").map((v) => v.trim()).filter(Boolean)))
+    : [];
+  if (serviceSlugs.length > MAX_SERVICES) fields.serviceSlugs = "Too many services selected.";
+
+  let userId: number | null = null;
+  const rawUserId = input.userId;
+  if (rawUserId !== null && rawUserId !== undefined && rawUserId !== "") {
+    const n = typeof rawUserId === "number" ? rawUserId : Number.parseInt(String(rawUserId), 10);
+    if (!Number.isInteger(n) || n < 1) fields.userId = "Invalid customer selection.";
+    else userId = n;
+  }
+
+  const statusRaw = readObjectField(input, "status") || "pending";
+  if (statusRaw !== "pending" && statusRaw !== "confirmed") {
+    fields.status = "Choose pending or confirmed.";
+  }
+
+  let payment: AdminWalkInBookingInput["payment"] = null;
+  if (input.payment && typeof input.payment === "object" && !Array.isArray(input.payment)) {
+    const p = asRecord(input.payment);
+    const amountRaw = p.amount;
+    const amount = typeof amountRaw === "number" ? amountRaw : Number.parseFloat(String(amountRaw ?? ""));
+    const method = readObjectField(p, "method");
+    const pStatus = readObjectField(p, "status") || "completed";
+    const transactionReference = readObjectField(p, "transactionReference");
+    const rawPaidAt = readObjectField(p, "paidAt");
+    const notes = readString(p.notes).trim();
+    const hasAny = (String(amountRaw ?? "").trim() !== "") || transactionReference || notes || rawPaidAt;
+
+    if (hasAny) {
+      if (!Number.isFinite(amount) || amount <= 0) fields.paymentAmount = "Enter an amount greater than zero.";
+      else if (amount > 1000000) fields.paymentAmount = "That amount is too large.";
+      if (!PAYMENT_METHODS.includes(method as (typeof PAYMENT_METHODS)[number])) fields.paymentMethod = "Choose a payment method.";
+      if (!PAYMENT_STATUSES.includes(pStatus as (typeof PAYMENT_STATUSES)[number])) fields.paymentStatus = "Choose a payment status.";
+      if (transactionReference.length > 120) fields.paymentTransactionReference = "Keep the transaction reference under 120 characters.";
+      if (rawPaidAt && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(rawPaidAt)) fields.paymentPaidAt = "Enter a valid payment date.";
+      if (notes.length > 255) fields.paymentNotes = "Keep notes under 255 characters.";
+
+      if (!fields.paymentAmount && !fields.paymentMethod && !fields.paymentStatus && !fields.paymentTransactionReference && !fields.paymentPaidAt && !fields.paymentNotes) {
+        payment = {
+          amount: Math.round(amount * 100) / 100,
+          method: method as (typeof PAYMENT_METHODS)[number],
+          status: pStatus as (typeof PAYMENT_STATUSES)[number],
+          transactionReference,
+          paidAt: rawPaidAt || null,
+          notes,
+        };
+      }
+    }
+  }
+
+  if (Object.keys(fields).length > 0) {
+    throwValidation(fields, "Please check the highlighted fields and try again.");
+  }
+
+  return {
+    roomSlug,
+    checkIn,
+    checkOut,
+    guests,
+    fullName,
+    email,
+    phone,
+    requests,
+    serviceSlugs,
+    userId,
+    status: statusRaw as "pending" | "confirmed",
+    payment,
+  };
+}
+
 
 export interface PaymentInput {
   bookingReference: string;

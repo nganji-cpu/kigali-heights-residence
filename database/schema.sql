@@ -237,6 +237,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   services_total DECIMAL(10, 2) NOT NULL DEFAULT 0,
   total DECIMAL(10, 2) NOT NULL,
   status ENUM('draft', 'pending', 'confirmed', 'cancelled') NOT NULL DEFAULT 'pending',
+  source ENUM('ONLINE', 'WALK_IN') NOT NULL DEFAULT 'ONLINE',
+  created_by_user_id INT UNSIGNED NULL,
   confirmed_at DATETIME NULL,
   cancelled_at DATETIME NULL,
   access_token_hash CHAR(64) NULL,
@@ -248,6 +250,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   KEY idx_bookings_user (user_id, created_at),
   KEY idx_bookings_created (created_at),
   KEY idx_bookings_token_hash (access_token_hash),
+  KEY idx_bookings_source (source),
+  KEY idx_bookings_created_by (created_by_user_id),
   CONSTRAINT fk_bookings_room
     FOREIGN KEY (room_id) REFERENCES rooms (id)
     ON UPDATE CASCADE ON DELETE RESTRICT,

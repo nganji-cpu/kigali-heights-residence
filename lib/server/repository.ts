@@ -676,6 +676,217 @@ export async function createBooking(data: CreateBookingData): Promise<BookingRec
   }
 }
 
+
+export interface WalkInPaymentInput {
+  amount: number;
+  method: "cash" | "bank_transfer" | "card" | "mobile_money" | "other";
+  status: "pending" | "completed" | "failed" | "refunded";
+  transactionReference: string;
+  paidAt: string | null;
+  notes: string;
+}
+
+export interface CreateWalkInBookingData extends Omit<CreateBookingData, "userId" | "source" | "status"> {
+  userId: number | null;
+  source: "WALK_IN";
+  createdByUserId: number;
+  status: "pending" | "confirmed";
+  initialPayment?: WalkInPaymentInput;
+}
+
+/**
+ * Creates a walk-in reservation recorded by an admin/staff member.
+ * Uses the same availability/pricing/reference logic as online bookings.
+ * If an initial payment is provided, reservation + payment are committed atomically.
+ */
+export async function createWalkInBooking(data: CreateWalkInBookingData): Promise<BookingRecord> {
+  const pool = getPool();
+  const connection = await pool.getConnection();
+  let committed = false;
+
+  try {
+    await connection.beginTransaction();
+
+    const [roomRows] = await connection.query<RoomRow[]>(
+      `${ROOM_SELECT} WHERE r.slug = ? AND r.status = 'available' LIMIT 1 FOR UPDATE`,
+      [data.roomSlug],
+    );
+
+    const roomRow = roomRows[0];
+    if (!roomRow) {
+      throw new ApiError(404, "ROOM_NOT_FOUND", "That apartment does not exist or is not available.");
+    }
+
+    if (data.guests > Number(roomRow.capacity)) {
+      throw new ApiError(
+        422,
+        "GUEST_CAPACITY",
+        `${roomRow.name} sleeps up to ${roomRow.capacity} guests.`,
+        { guests: `This apartment sleeps up to ${roomRow.capacity} guests.` },
+      );
+    }
+
+    const today = serverTodayISO();
+    if (data.checkIn < today) {
+      throw new ApiError(
+        422,
+        "PAST_CHECK_IN",
+        "Arrival cannot be earlier than today.",
+        { checkIn: "Arrival cannot be earlier than today." },
+      );
+    }
+
+    const nights = calculateNights(data.checkIn, data.checkOut);
+    if (nights < 1) {
+      throw new ApiError(
+        422,
+        "INVALID_DATES",
+        "Departure must be at least one night after arrival.",
+        { checkOut: "Departure must be at least one night after arrival." },
+      );
+    }
+
+    const [conflicts] = await connection.query<RowDataPacket[]>(
+      `SELECT id
+         FROM bookings
+        WHERE room_id = ?
+          AND status IN ('pending', 'confirmed')
+          AND check_in < ?
+          AND check_out > ?
+        LIMIT 1`,
+      [Number(roomRow.id), data.checkOut, data.checkIn],
+    );
+
+    if (conflicts.length > 0) {
+      throw new ApiError(
+        409,
+        "ROOM_UNAVAILABLE",
+        "That apartment is already reserved for part of those dates. Please choose different dates or another apartment.",
+        {
+          checkIn: "These dates overlap an existing reservation.",
+          checkOut: "These dates overlap an existing reservation.",
+        },
+      );
+    }
+
+    const requestedSlugs = Array.from(new Set(data.serviceSlugs));
+    const services = await getServicesBySlugs(requestedSlugs, connection);
+
+    if (services.length !== requestedSlugs.length) {
+      const found = new Set(services.map((service) => service.slug));
+      const missing = requestedSlugs.filter((slug) => !found.has(slug));
+      throw new ApiError(
+        422,
+        "UNKNOWN_SERVICE",
+        "One or more selected services are no longer available.",
+        { serviceSlugs: `Unknown service: ${missing.join(", ")}.` },
+      );
+    }
+
+    const roomTotal = round2(Number(roomRow.pricePerNight) * nights);
+    const serviceLines = services.map((service) => ({
+      service,
+      amount: round2(serviceAmount(service, nights, data.guests)),
+    }));
+    const servicesTotal = round2(serviceLines.reduce((sum, line) => sum + line.amount, 0));
+    const total = round2(roomTotal + servicesTotal);
+    const accessToken = randomBytes(24).toString("hex");
+    const accessTokenHash = createHash("sha256").update(accessToken).digest("hex");
+    const reference = generateBookingReference();
+    const bookingStatus = data.status ?? "pending";
+
+    const [insertResult] = await connection.query<ResultSetHeader>(
+      `INSERT INTO bookings
+        (reference, user_id, room_id, check_in, check_out, guests, guest_name, guest_email,
+         guest_phone, requests, nights, room_total, services_total, total, status, source, created_by_user_id, access_token_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'WALK_IN', ?, ?)`,
+      [
+        reference,
+        data.userId ?? null,
+        Number(roomRow.id),
+        data.checkIn,
+        data.checkOut,
+        data.guests,
+        data.fullName,
+        data.email,
+        data.phone,
+        data.requests ? data.requests : null,
+        nights,
+        roomTotal,
+        servicesTotal,
+        total,
+        bookingStatus,
+        data.createdByUserId,
+        accessTokenHash,
+      ],
+    );
+
+    const bookingId = Number(insertResult.insertId);
+
+    for (const line of serviceLines) {
+      await connection.query(
+        `INSERT INTO booking_services
+          (booking_id, service_id, quantity, unit_price, amount, status)
+         VALUES (?, ?, 1, ?, ?, 'requested')`,
+        [bookingId, Number(line.service.id), line.service.samplePrice, line.amount],
+      );
+    }
+
+    if (data.initialPayment) {
+      const p = data.initialPayment;
+      if (p.amount <= 0 || !Number.isFinite(p.amount)) {
+        throw new ApiError(422, "INVALID_PAYMENT_AMOUNT", "Enter a valid payment amount.", {
+          paymentAmount: "Enter a valid payment amount.",
+        });
+      }
+      if (p.status === "completed" && p.amount > total + 0.005) {
+        throw new ApiError(
+          422,
+          "PAYMENT_EXCEEDS_BALANCE",
+          `That amount exceeds the reservation total of ${total.toFixed(2)} USD.`,
+          { paymentAmount: `The reservation total is ${total.toFixed(2)} USD.` },
+        );
+      }
+      // status is validated as pending|confirmed for walk-ins
+      const paidAt = p.status === "completed" ? (p.paidAt ? p.paidAt.replace("T", " ") : null) : null;
+      await connection.query(
+        `INSERT INTO payments
+          (booking_id, amount, method, status, transaction_reference, paid_at, recorded_by_user_id, notes)
+         VALUES (?, ?, ?, ?, ?, COALESCE(?, NOW()), ?, ?)`,
+        [
+          bookingId,
+          round2(p.amount),
+          p.method,
+          p.status,
+          p.transactionReference || null,
+          paidAt,
+          data.createdByUserId,
+          p.notes || null,
+        ],
+      );
+    }
+
+    await connection.commit();
+    committed = true;
+
+    const booking = await getBookingByReference(reference);
+    if (!booking) {
+      throw new ApiError(
+        500,
+        "BOOKING_READ_FAILED",
+        `The booking was saved as ${reference} but could not be reloaded. Please keep this reference and try again.`,
+      );
+    }
+    return booking;
+  } catch (error) {
+    if (!committed) {
+      await connection.rollback();
+    }
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
 export async function getBookingByReference(
   reference: string,
 ): Promise<BookingRecord | null> {
